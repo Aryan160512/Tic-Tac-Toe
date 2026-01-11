@@ -1,12 +1,12 @@
 import tkinter as tk
+import random
+from tkinter import messagebox
 
 mode = ''
-
 scores = {'X': 0, 
           'O': 0}
 currentPlayer = 'X'
-
-buttons = [[None, None, None]]*3
+buttons = [[None, None, None], [None, None, None], [None, None, None]]
     
 def mainWindow():
     window = tk.Tk()
@@ -42,23 +42,84 @@ def multiPlayerMode():
 def startGame():
     secondaryWindow = tk.Tk()
     drawWidgets(secondaryWindow)
-
     secondaryWindow.mainloop()
 
 def drawWidgets(gameWindow):
     global scores, scoreLabel
 
-    scoreLabel = tk.Label(gameWindow, text = 'Score', width = 33, height = 2, font = ('Verdana', 32), bg = '#E8C537', fg = '#30323D')
+    scoreLabel = tk.Label(gameWindow, text = 'Score', width = 34, height = 2, font = ('Verdana', 32), bg = '#E8C537', fg = '#30323D')
     scoreLabel.grid(row = 0, column = 0, columnspan = 3)
 
     for row in range(3):
         for column in range(3):
-            b = tk.Button(gameWindow, width = 11, height = 4, font = ('Verdana, 30'), relief = tk.SOLID, borderwidth = 1, command = lambda r = row, c = column: handleClick(r, c))
+            b = tk.Button(gameWindow, width = 13, height = 4, font = ('Verdana, 30'), relief = tk.SOLID, borderwidth = 1, command = lambda r = row, c = column: handleClick(r, c))
             b.grid(row = row + 1, column = column)
 
             buttons[row][column] = b
 
 def handleClick(row, column):
-     global currentPlayer
+    global currentPlayer
 
+    if buttons[row][column]['text']:
+        messagebox.showwarning('Occupied Space', 'This box is already occupied.')
+        return
+    elif buttons[row][column]['text'] == '' and not checkWin():
+
+        #if mode == 'multi':
+            buttons[row][column]['text'] = currentPlayer
+
+            if checkWin():
+                messagebox.showinfo('Winner of Tic Tac Toe', f'Player {currentPlayer} is the winner')
+
+            if isBoardFull():
+                messagebox.showinfo('Draw', 'It is a draw!')
+
+            else:
+                if mode == 'multi':
+                    if currentPlayer == 'X':
+                        currentPlayer = 'O'
+                    else:
+                        currentPlayer = 'X'
+
+                elif mode == 'single':
+                    buttons[row][column]['text'] = 'X'
+                    botMove()
+
+def botMove():
+    emptySquares = []
+
+    for r in range (3):
+        for c in range(3):
+            if buttons[r][c]['text'] == '':
+                emptySquares.append((r, c))
+    
+    r, c = random.choice(emptySquares)
+    buttons[r][c]['text'] = 'O'
+    
+def checkWin():
+    global buttons
+
+    for r in range(3):
+        if buttons[r][0]['text'] == buttons[r][1]['text'] == buttons[r][2]['text'] != '':
+            return True
+        
+    for c in range(3):
+        if buttons[0][c]['text'] == buttons[1][c]['text'] == buttons[2][c]['text'] != '':
+            return True
+        
+    if buttons[0][0]['text'] == buttons[1][1]['text'] == buttons[2][2]['text'] != '':
+        return True
+    
+    if buttons[0][2]['text'] == buttons[1][1]['text'] == buttons[2][0]['text'] != '':
+        return True
+    
+    return False
+
+def isBoardFull():
+    global buttons
+
+    return all(buttons[r][c]['text'] != '' for r in range(3) for c in range(3))
+    
+
+     
 mainWindow()
